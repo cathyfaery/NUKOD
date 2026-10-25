@@ -28,7 +28,7 @@
 
     <section class="w-full max-w-3xl mb-20 fade-in">
         <form id="searchForm" class="relative flex items-center">
-            <input id="searchInput" type="text" placeholder="輸入祖師名號，如：虛雲、趙州..." class="w-full p-8 text-2xl rounded-3xl outline-none border-2 border-stone-100 focus:border-[#8b7355] text-center shadow-sm" />
+            <input id="searchInput" type="text" placeholder="輸入祖師名號，如：虛雲、趙州..." class="w-full p-8 text-2xl rounded-3xl outline-none border-2 border-stone-100 focus:border-[#8b7355] focus:shadow-lg transition-all">
             <button type="submit" class="absolute right-6 px-8 py-4 rounded-2xl text-white font-bold bg-[#8b7355] hover:bg-[#6d5a43] transition-all">探尋</button>
         </form>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
@@ -66,10 +66,47 @@
     </main>
 
     <script>
+        // 暫停模式：維修中，不執行搜尋與 API 請求
+        const MAINTENANCE_MODE = true;
+
+        function showMaintenance() {
+            const form = document.getElementById('searchForm');
+            const loader = document.getElementById('loader');
+            const resultArea = document.getElementById('resultArea');
+            if (form) form.classList.add('hidden');
+            if (loader) loader.classList.add('hidden');
+            if (resultArea) resultArea.classList.add('hidden');
+
+            let overlay = document.getElementById('maintenanceOverlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'maintenanceOverlay';
+                overlay.style.position = 'fixed';
+                overlay.style.inset = '0';
+                overlay.style.background = 'rgba(45, 45, 45, 0.72)';
+                overlay.style.display = 'grid';
+                overlay.style.placeItems = 'center';
+                overlay.style.zIndex = '9999';
+                overlay.style.padding = '24px';
+                overlay.innerHTML = `
+                    <div style="background:#fff; border-radius:28px; padding:32px 40px; text-align:center; max-width:560px; box-shadow:0 20px 50px rgba(0,0,0,0.18);">
+                        <div style="font-size:30px; font-weight:700; color:#8b7355; margin-bottom:12px;">修正中</div>
+                        <div style="font-size:18px; color:#555; line-height:1.9;">此頁面暫停更新，正在修正內容與資料。<br>請稍後再來查閱。</div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+            }
+        }
+
         // --- 重要：請貼入您的 GAS 部署網址 ---
         const gasUrl = "https://script.google.com/macros/s/AKfycbwy7656q5ADAtCVjMZtHtJUc_66GN-TAK8X2LhCO_I_NLWD4Xxe9_lWx4Z3RHo0AHE/exec"; 
 
         async function fetchZenMaster(name) {
+            if (MAINTENANCE_MODE) {
+                showMaintenance();
+                return;
+            }
+
             if (!name) return;
             if (gasUrl.includes("YOUR_GAS")) {
                 alert("請先完成 GAS 部署並在程式碼中填入 URL。");
@@ -111,8 +148,27 @@
             window.scrollTo({ top: document.getElementById('resultArea').offsetTop - 50, behavior: 'smooth' });
         }
 
-        function quickSearch(n) { document.getElementById('searchInput').value = n; fetchZenMaster(n); }
-        document.getElementById('searchForm').addEventListener('submit', (e) => { e.preventDefault(); fetchZenMaster(document.getElementById('searchInput').value); });
+        function quickSearch(n) {
+            if (MAINTENANCE_MODE) {
+                showMaintenance();
+                return;
+            }
+            document.getElementById('searchInput').value = n;
+            fetchZenMaster(n);
+        }
+
+        document.getElementById('searchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (MAINTENANCE_MODE) {
+                showMaintenance();
+                return;
+            }
+            fetchZenMaster(document.getElementById('searchInput').value);
+        });
+
+        if (MAINTENANCE_MODE) {
+            showMaintenance();
+        }
     </script>
 </body>
 </html>

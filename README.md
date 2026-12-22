@@ -20,6 +20,8 @@ NUKOD 教學示範網站
 - [中壢高齡人口曲線圖：版本二](data-stories/aging-curve/version-2.html)：同一資料故事的擴充圖表版本。
 - [戶數熱力圖](data-stories/household-heatmap.html)：以互動下鑽呈現村里戶數空間分布；地點標示待核。
 - [高雄市村里級熱圖](data-stories/kaohsiung-village-heatmap-2024-12.html)：比較高雄市 2024 年 12 月村里級資料分布。
+- [淡水人口結構](data-stories/tamsui.html)：呈現淡水區人口結構。
+- [淡大鄰近場域里名與人口數](data-stories/tamsui-area.html)：淡江大學鄰近場域的里名與人口數。
 
 ## 功能特色
 
